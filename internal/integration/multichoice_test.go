@@ -227,7 +227,7 @@ func TestMultichoiceErrors(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := tui.Multichoice(t.Context(), "Wrong", []string{"one"}, tui.WithOneReturn())
-	if got != nil || !errors.Is(err, tui.ErrWrongWidget) {
+	if got != nil || !errors.Is(err, tui.ErrBug) {
 		t.Fatal(got, err)
 	}
 	got, err = tui.Multichoice(t.Context(), "Bad", []string{"one"}, tui.WithTemplate("{{"))
