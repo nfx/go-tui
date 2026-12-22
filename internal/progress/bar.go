@@ -104,6 +104,7 @@ type Progressbar struct {
 	eventSink     func(progressEvent)
 	workers       int
 	activeMu      sync.Mutex
+	labels        render.Labels
 	itemLabels    map[int]string
 	labelsStopped bool
 
@@ -127,9 +128,9 @@ func (p *Progressbar) addLabel(index int, item any) bool {
 		return false
 	default:
 	}
-	label := render.ChoiceLabels{}.ItemLabel(item)
+	label := p.labels.ItemLabel(item)
 	label = ansi.Text(label).OneLine()
-	if strings.TrimSpace(render.ChoiceLabels{}.PlainText(ansi.Text(label))) == "" {
+	if strings.TrimSpace(p.labels.PlainText(ansi.Text(label))) == "" {
 		return false
 	}
 	p.activeMu.Lock()

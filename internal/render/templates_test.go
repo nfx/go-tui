@@ -26,7 +26,7 @@ type pointerTitleResolverItem string
 func (item *pointerTitleResolverItem) Title() string { return string(*item) }
 
 func TestItemLabelUsesTitleMethodSet(t *testing.T) {
-	labels := ChoiceLabels{}
+	labels := Labels{}
 	assert.Equal(t, "job", labels.ItemLabel(titleResolverItem("job")))
 	assert.Equal(t, "", labels.ItemLabel(titleResolverItem("")))
 
