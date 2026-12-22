@@ -6,21 +6,48 @@ package render
 import (
 	"bytes"
 	"fmt"
-	"github.com/nfx/go-tui/internal/ansi"
 	"reflect"
 	"strings"
+
+	"github.com/nfx/go-tui/internal/ansi"
 )
 
 // ChoiceLabels owns the shared label contract without widget interaction state.
 type ChoiceLabels struct{}
 
+type titled interface{ Title() string }
+
+func (d ChoiceLabels) titledLabel(item any) (string, bool) {
+	x, ok := item.(titled)
+	if !ok || d.nilValue(reflect.ValueOf(item)) {
+		return "", false
+	}
+	return x.Title(), true
+}
+
+func (d ChoiceLabels) nilValue(value reflect.Value) bool {
+	if !value.IsValid() {
+		return true
+	}
+	switch value.Kind() {
+	case reflect.Pointer, reflect.Interface, reflect.Map, reflect.Slice, reflect.Func, reflect.Chan:
+		return value.IsNil()
+	default:
+		return false
+	}
+}
+
 // ItemLabel gives choice widgets a consistent label for display and search.
 func (d ChoiceLabels) ItemLabel(item any) string {
-	label, ok := d.structLabel(item)
+	label, ok := d.titledLabel(item)
 	if ok {
 		return label
 	}
 	label, ok = d.stringerLabel(item)
+	if ok {
+		return label
+	}
+	label, ok = d.structLabel(item)
 	if ok {
 		return label
 	}
@@ -68,7 +95,7 @@ func (d ChoiceLabels) stringerLabel(item any) (string, bool) {
 	}
 	ptr := reflect.New(value.Type())
 	ptr.Elem().Set(value)
-	x, ok = ptr.Interface().(fmt.Stringer)
+	x, ok = reflect.TypeAssert[fmt.Stringer](ptr)
 	if !ok {
 		return "", false
 	}

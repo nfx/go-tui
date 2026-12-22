@@ -43,6 +43,8 @@ type progressView struct {
 	Rate      string
 	Remaining string
 	Elapsed   string
+	// when [WithProgressItemLabel] is enabled.
+	ItemLabel string
 	// Values are the shown metrics with their units, in the order they are
 	// kept: amount, rate, remaining and elapsed time.
 	Values []string
@@ -72,6 +74,7 @@ const (
 	rateMetric
 	remainingMetric
 	elapsedMetric
+	itemLabelMetric
 )
 
 // metrics returns every available metric of the current state, in the
@@ -105,6 +108,15 @@ func (p *Progressbar) metrics(rate float64) []progressMetric {
 			kind: elapsedMetric, value: d, shown: d + " elapsed",
 			pair: render.Hint{Left: ansi.Text(d), Right: ansi.Text("elapsed")},
 		})
+	}
+	if p.itemLabels != nil {
+		label := p.activeLabel()
+		if label != "" {
+			ms = append(ms, progressMetric{
+				kind: itemLabelMetric, value: label, shown: label,
+				pair: render.Hint{Left: ansi.Text(label)},
+			})
+		}
 	}
 	return ms
 }
@@ -165,6 +177,8 @@ func (p *Progressbar) view(ms []progressMetric) progressView {
 			field = &v.Remaining
 		case elapsedMetric:
 			field = &v.Elapsed
+		case itemLabelMetric:
+			field = &v.ItemLabel
 		default:
 			continue
 		}

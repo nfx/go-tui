@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"strings"
 	"sync"
 	"time"
 
@@ -99,9 +100,12 @@ type Progressbar struct {
 	err        error
 	rendered   bool
 	// rowWidths are the columns of every row of the last written frame.
-	rowWidths []int
-	eventSink func(progressEvent)
-	workers   int
+	rowWidths     []int
+	eventSink     func(progressEvent)
+	workers       int
+	activeMu      sync.Mutex
+	itemLabels    map[int]string
+	labelsStopped bool
 
 	// logMu guards the milestones logged without a terminal, which parallel
 	// workers reach concurrently.
@@ -112,6 +116,48 @@ type Progressbar struct {
 	// theme is captured with the bar; look binds it to the destination.
 	theme *render.Compiled
 	look  *progressLook
+}
+
+func (p *Progressbar) addLabel(index int, item any) bool {
+	if p.itemLabels == nil || p.io == nil || p.ctx.Err() != nil {
+		return false
+	}
+	select {
+	case <-p.stopped:
+		return false
+	default:
+	}
+	label := render.ChoiceLabels{}.ItemLabel(item)
+	label = ansi.Text(label).OneLine()
+	if strings.TrimSpace(ansi.Text(label).String()) == "" {
+		return false
+	}
+	p.activeMu.Lock()
+	defer p.activeMu.Unlock()
+	if p.labelsStopped {
+		return false
+	}
+	p.itemLabels[index] = label
+	return true
+}
+
+func (p *Progressbar) removeLabel(index int) {
+	p.activeMu.Lock()
+	delete(p.itemLabels, index)
+	p.activeMu.Unlock()
+}
+
+func (p *Progressbar) activeLabel() string {
+	p.activeMu.Lock()
+	defer p.activeMu.Unlock()
+	index := -1
+	var label string
+	for candidateIndex, candidateLabel := range p.itemLabels {
+		if index < 0 || candidateIndex < index {
+			index, label = candidateIndex, candidateLabel
+		}
+	}
+	return label
 }
 
 func (p *Progressbar) Add(num int64) {
@@ -309,6 +355,10 @@ func (p *Progressbar) flushLine(frame *bytes.Buffer, line ansi.Text) error {
 }
 
 func (p *Progressbar) stop() error {
+	p.activeMu.Lock()
+	p.labelsStopped = true
+	clear(p.itemLabels)
+	p.activeMu.Unlock()
 	if p.rendered {
 		p.io.RefreshSize()
 		err := p.io.Clear(p.linesToClear(p.io.Width), p.io)
