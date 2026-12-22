@@ -194,11 +194,6 @@ A dropdown draws through the installed theme:
 the [`Dropdown`](#dropdown) slots, which inherit from `Prompt` and
 `Choice`. See [Themes](themes.md) to change it for every widget.
 
-## Label resolution for struct items
+## Label resolution
 
-[`Dropdown`](#dropdown) resolves labels in this order:
-
-1. Explicit label tags (`header:"label"`, `tui:"label"`, or `label:"true"`)
-2. Heuristic field names (`Label`, `Name`, `Title`, `Description`, `DisplayName`, `FullName`, `Summary`, `Text`, `Subject`)
-3. `fmt.Stringer`
-4. `fmt.Sprint`
+[`Dropdown`](#dropdown) uses the shared [label resolver](themes.md#labels), including its precedence and projection behavior.

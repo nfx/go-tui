@@ -128,8 +128,8 @@ three.
 
 The hint row is the `Progress.Hint` slot. Like a prompt's key
 hint, it receives a list of entries, each with `.Left` and `.Right`, such as
-`6.2` and `MiB/s`. An active item label is appended as an entry with `.Item`
-set to `true` and an empty `.Right`. It does not inherit from `Prompt.Hint`.
+`6.2` and `MiB/s`. An active item label is appended as a left-only entry with
+an empty `.Right`. It does not inherit from `Prompt.Hint`.
 
 ```go
 th := theme.New()

@@ -129,7 +129,7 @@ func (p *Progressbar) addLabel(index int, item any) bool {
 	}
 	label := render.ChoiceLabels{}.ItemLabel(item)
 	label = ansi.Text(label).OneLine()
-	if strings.TrimSpace(ansi.Text(label).String()) == "" {
+	if strings.TrimSpace(render.ChoiceLabels{}.PlainText(ansi.Text(label))) == "" {
 		return false
 	}
 	p.activeMu.Lock()
