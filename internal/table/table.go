@@ -44,6 +44,7 @@ type table struct {
 	autoTemplate     bool
 	suppressHeaders  bool
 	multilineCells   bool
+	na               string
 	sortCompare      func(any, any) int
 	sortRows         []any
 
@@ -207,6 +208,9 @@ func (t *table) Append(v any) error {
 // addRecord keeps each cell line and its color on the same physical row. It
 // carries styles across the lines of a cell, and decorates each line.
 func (t *table) addRecord(cells, colors []string) error {
+	if t.na != "" && len(cells) < len(t.columns) {
+		cells = append(cells, make([]string, len(t.columns)-len(cells))...)
+	}
 	lines := make([][]string, len(cells))
 	count := 1
 	for i, text := range cells {
@@ -214,6 +218,9 @@ func (t *table) addRecord(cells, colors []string) error {
 		if i == len(cells)-1 {
 			// a template ending with a line break terminates the row
 			text = strings.TrimSuffix(text, "\n")
+		}
+		if text == "" {
+			text = t.na
 		}
 		text = strings.ReplaceAll(text, "\r", " ")
 		text = strings.ReplaceAll(text, "\t", " ")

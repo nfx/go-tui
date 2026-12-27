@@ -20,6 +20,53 @@ import (
 	"github.com/nfx/go-tui/terst"
 )
 
+func TestWithNA(t *testing.T) {
+	type detail struct{ Name string }
+	type row struct {
+		Label  string
+		Rate   *float64
+		Detail *detail
+		Count  int
+	}
+	rate := 0.5
+	rows := []row{
+		{Label: "", Count: 0},
+		{Label: "ok", Rate: &rate, Detail: &detail{Name: "name"}, Count: 2},
+	}
+	cells := collectCells(t, "", rows, WithNA("N/A"), WithFloat64AsPercent())
+	for i, want := range []string{"N/A", "N/A", "N/A", "0"} {
+		assert.Equal(t, want, strings.TrimSpace(cells[1][i]))
+	}
+	for i, want := range []string{"ok", "50%", "name", "2"} {
+		assert.Equal(t, want, strings.TrimSpace(cells[2][i]))
+	}
+
+	cells = collectCells(t, "{{.Label}}\t{{if .Rate}}present{{end}}", rows, WithNA("-"))
+	assert.Equal(t, "-", strings.TrimSpace(cells[1][0]))
+	assert.Equal(t, "-", strings.TrimSpace(cells[1][1]))
+	assert.Equal(t, "present", strings.TrimSpace(cells[2][1]))
+
+	var b bytes.Buffer
+	err := Facts(&b, rows[0], WithNA("N/A"), WithFloat64AsPercent())
+	assert.NoError(t, err)
+	assert.Contains(t, b.String(), "N/A")
+	assert.NotContains(t, b.String(), "<nil>")
+	err = TableAuto(&b, rows, WithNA(""))
+	assert.True(t, errors.Is(err, errs.ErrInvalidOption))
+}
+
+func TestWithNADefaultAndFormatting(t *testing.T) {
+	type row struct{ Value string }
+	cells := collectCells(t, "", []row{{}, {Value: " "}})
+	assert.Equal(t, "", strings.TrimSpace(cells[1][0]))
+	cells = collectCells(t, "", []row{{}, {Value: " "}}, WithNA("{{missing}}"))
+	assert.Equal(t, "{{missing}}", strings.TrimSpace(cells[1][0]))
+	assert.Equal(t, " ", cells[2][0])
+	cells = collectCells(t, "", []row{{Value: "x"}}, WithNA("-"),
+		WithColumnFormat("Value", func(string) string { return "" }))
+	assert.Equal(t, "-", strings.TrimSpace(cells[1][0]))
+}
+
 func TestWithSortBy(t *testing.T) {
 	type row struct {
 		Name string

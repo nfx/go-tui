@@ -28,6 +28,12 @@ Auto-generates a row template from struct metadata.
 Use this for quick tabular output with minimal setup.
 `TableAuto` takes options to skip, include, format and color columns.
 
+Use `tui.WithNA("—")` to display a non-empty placeholder for empty cells.
+Automatic tables and `Facts` also use it for nil fields. Without the option,
+empty cells remain blank.
+
+{{< recorded name="table/with-na" title="Tables with missing values displayed as N/A" >}}
+
 Sort services by region, then by latency from highest to lowest within each
 region:
 

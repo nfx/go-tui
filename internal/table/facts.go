@@ -102,7 +102,7 @@ func (f *facts) renderFactCells(facts any) ([]factCell, error) {
 	cells := make([]factCell, len(f.metadata))
 	funcs := f.templateFuncs()
 	for i, meta := range f.metadata {
-		columnTmpl := f.columnRenderTemplate(meta)
+		columnTmpl := f.columnValueTemplate(meta)
 		tmpl, err := template.New("fact").Funcs(funcs).Parse(columnTmpl)
 		if err != nil {
 			return nil, fmt.Errorf("column %q template: %w", meta.name, err)
@@ -130,11 +130,13 @@ func (f *facts) renderFactCells(facts any) ([]factCell, error) {
 }
 
 // fact presents a key and its formatted value through the Header and Cell
-// slots, the latter over the first line of the value. An empty value stays
-// empty, as in tables.
+// slots, the latter over the first line of the value.
 func (f *facts) fact(meta *fieldMetadata, out ansi.Text) (key, value ansi.Text, err error) {
 	value = ansi.Text(bytes.ReplaceAll(bytes.TrimRight(out, "\r\n"), []byte{'\t'}, []byte{' '}))
 	view := cellView{columnView: f.column(meta), Value: f.cellText(value.BeforeNewline()).String()}
+	if view.Value == "" {
+		view.Value = f.na
+	}
 	key, err = f.header.Render(view.columnView)
 	if err != nil || view.Value == "" {
 		return key, nil, err
