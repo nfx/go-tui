@@ -83,9 +83,18 @@ func (t *table) autoRowTemplate() string {
 	t.metadata = fields
 	parts := make([]string, len(fields))
 	for i, field := range fields {
-		parts[i] = t.columnRenderTemplate(field)
+		parts[i] = t.columnValueTemplate(field)
 	}
 	return strings.Join(parts, "\t")
+}
+
+// columnValueTemplate skips dereferencing nil fields when an NA value is set.
+func (t *table) columnValueTemplate(meta *fieldMetadata) string {
+	tmpl := t.columnRenderTemplate(meta)
+	if t.na != "" && (meta.pointer || strings.Contains(meta.name, ".")) {
+		return fmt.Sprintf("{{if not (tableMissing . %q)}}%s{{end}}", meta.name, tmpl)
+	}
+	return tmpl
 }
 
 // filteredFields applies include/skip selectors while preserving struct field order.
@@ -144,6 +153,10 @@ func (t *table) templateFuncs() template.FuncMap {
 	funcs := make(template.FuncMap, len(shared)+len(t.customTemplateFuncs)+2)
 	maps.Copy(funcs, shared)
 	funcs["tableString"] = tableString
+	funcs["tableMissing"] = func(v any, path string) bool {
+		_, ok := t.fieldValueByPath(v, path)
+		return !ok
+	}
 	funcs["__cellSep"] = t.cellSeparator
 	for name, fn := range t.customTemplateFuncs {
 		funcs[name] = fn

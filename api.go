@@ -364,6 +364,12 @@ func WithMultilineCells() option.Opt {
 	return table.WithMultilineCells()
 }
 
+// WithNA displays value for empty cells and nil fields in tables and facts.
+// The value must be non-empty.
+func WithNA(value string) option.Opt {
+	return table.WithNA(value)
+}
+
 func WithFloat64AsPercent() option.Opt {
 	return table.WithFloat64AsPercent()
 }

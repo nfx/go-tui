@@ -362,6 +362,17 @@ func WithMultilineCells() option.Opt {
 	})
 }
 
+// WithNA replaces empty cells and nil fields with value.
+func WithNA(value string) option.Opt {
+	return option.OpT(func(t *table) error {
+		if value == "" {
+			return fmt.Errorf("%w: NA value cannot be empty", errs.ErrInvalidOption)
+		}
+		t.na = value
+		return nil
+	})
+}
+
 func WithFloat64AsPercent() option.Opt {
 	return WithColumnTypeFormat(func(v float64) string {
 		return percentString(v)
