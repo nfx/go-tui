@@ -60,7 +60,7 @@ cross-build:
 	GOOS=linux go vet ./...
 	GOOS=linux go test -exec=true -run=^$$ ./...
 
-check: fmt lint test cross-build examples lint-site
+check: fmt lint test cross-build examples lint-site examples examples/README.md
 
 $(BIN)/asciinema: | $(BIN)
 	@curl -fsSL -o $@.tmp https://github.com/asciinema/asciinema/releases/download/v3.2.1/asciinema-aarch64-apple-darwin
