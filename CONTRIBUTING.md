@@ -67,6 +67,11 @@ Run `./index.sh` from `examples/` to regenerate the GIF index in `examples/READM
 ## `record.sh`
 
 Run `record.sh` from an example directory to record its demo with [asciinema](https://github.com/asciinema/asciinema) and [agg](https://github.com/asciinema/agg) into `site/static/demos/`. Set `TUI_RECORD_SIZE` to override the default 80x24 terminal.
+Recordings use a true-color terminal profile.
+
+Place an empty `.noanimate` file in an example directory or a parent directory under `examples/` to render only the final frame of its recordings. The output remains a GIF.
+
+Use `.animate` in a nearer directory to override `.noanimate`. The closest marker wins, and `.animate` wins if both markers are in the same directory.
 
 ## `update.sh`
 

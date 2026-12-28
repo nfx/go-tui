@@ -67,8 +67,12 @@ one heading per function or option, so anchors are stable and predictable:
 ```markdown
 [`tui.NewMaxProgressBar`](progressbar.md#newmaxprogressbar)
 [`tui.Stderr()`](options.md#stderr)
+[`WithSortBy`](#withsortby)
 ```
 
+- Format API and option names as inline code inside the link label, for example
+  `` [`WithSortBy`](#withsortby) ``. Use a fragment for sections on the same
+  page.
 - Link with the relative `page.md#heading` form, not a URL, so `lint-site` can
   verify it.
 - Anchors are the lowercased heading text; check the heading exists when you
