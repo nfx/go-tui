@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/nfx/go-tui"
@@ -21,14 +20,7 @@ func main() {
 		{Name: "worker"},
 	}
 
-	fmt.Println("Default")
-	err := tui.TableAuto(os.Stdout, services)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println("\nWithNA")
-	err = tui.TableAuto(os.Stdout, services, tui.WithNA("N/A"))
+	err := tui.TableAuto(os.Stdout, services, tui.WithNA("N/A"))
 	if err != nil {
 		panic(err)
 	}

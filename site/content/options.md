@@ -17,7 +17,7 @@ misplaced option fails instead of silently doing nothing.
 | [`WithStartDir`](filepicker.md#withstartdir), [`WithExtensions`](filepicker.md#withextensions), [`WithIgnoreUp`](filepicker.md#withignoreup), [`WithIgnoreDirs`](filepicker.md#withignoredirs), [`WithShowHidden`](filepicker.md#withshowhidden) | [`FilePicker`](filepicker.md) |
 | [`WithPrefixf`](spinners.md#withprefixf), [`WithKeep`](spinners.md#withkeep) | [`Spinners.Add`](spinners.md) |
 | [`WithFormatRate`](progressbar.md#withformatrate), [`WithWorkers`](progressbar.md#withworkers) | [progress bars](progressbar.md) |
-| `WithColumn*`, `WithIncludeColumns`, `WithSkipColumns`, `WithMaxWidth`, `WithMultilineCells`, `WithFloat64*` | [`Table`](table.md#table), [`TableAuto`](table.md#tablex), [`TableIter`](table.md#tableiter), [`Facts`](table.md) |
+| `WithColumn*`, `WithIncludeColumns`, `WithSkipColumns`, `WithMaxWidth`, `WithMultilineCells`, `WithFloat64*` | [`Table`](table.md#table), [`TableAuto`](table.md#tableauto), [`TableIter`](table.md#tableiter), [`Facts`](table.md) |
 
 [Tables](table.md) take their writer as an argument, so they accept none of the shared
 options below. Column options only shape auto-generated templates and have no
