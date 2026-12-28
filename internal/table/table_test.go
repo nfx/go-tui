@@ -53,6 +53,9 @@ type pointerStringerStruct struct {
 }
 
 func (s *pointerStringerStruct) String() string {
+	if s == nil {
+		return "nil receiver invoked"
+	}
 	return "stringer:" + s.Value
 }
 
