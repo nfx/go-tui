@@ -39,6 +39,9 @@ func (d Labels) nilValue(value reflect.Value) bool {
 
 // ItemLabel gives choice widgets a consistent label for display and search.
 func (d Labels) ItemLabel(item any) string {
+	if v := reflect.ValueOf(item); v.IsValid() && v.Kind() == reflect.Pointer && v.IsNil() {
+		return "<nil>"
+	}
 	label, ok := d.titledLabel(item)
 	if ok {
 		return label

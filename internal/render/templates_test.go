@@ -25,6 +25,13 @@ type pointerTitleResolverItem string
 
 func (item *pointerTitleResolverItem) Title() string { return string(*item) }
 
+func (item *pointerTitleResolverItem) String() string {
+	if item == nil {
+		return "nil receiver invoked"
+	}
+	return string(*item)
+}
+
 func TestItemLabelUsesTitleMethodSet(t *testing.T) {
 	labels := Labels{}
 	assert.Equal(t, "job", labels.ItemLabel(titleResolverItem("job")))

@@ -363,8 +363,8 @@ func tableString(v any) string {
 	}
 	value := reflect.ValueOf(v)
 	if value.Kind() == reflect.Pointer && value.IsNil() {
-		// typed-nil receivers may dereference in String; fmt recovers to "<nil>"
-		return fmt.Sprint(v)
+		// Do not invoke String on a nil receiver.
+		return "<nil>"
 	}
 	x, ok := v.(fmt.Stringer)
 	if ok {
@@ -372,7 +372,7 @@ func tableString(v any) string {
 	}
 	for value.Kind() == reflect.Pointer || value.Kind() == reflect.Interface {
 		if value.IsNil() {
-			return fmt.Sprint(v)
+			return "<nil>"
 		}
 		value = value.Elem()
 	}
