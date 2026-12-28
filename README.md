@@ -1,6 +1,7 @@
-[![](https://sloc.xyz/github/nfx/go-tui)](https://github.com/search?q=repo%3Anfx%2Fgo-tui++language%3AGo&type=code)
-[![codecov](https://codecov.io/gh/nfx/go-tui/graph/badge.svg?token=70C94VY35K)](https://codecov.io/gh/nfx/go-tui)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18917/badge)](https://www.bestpractices.dev/projects/18917)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nfx/go-tui/badge)](https://scorecard.dev/viewer/?uri=github.com/nfx/go-tui)
+[![codecov](https://codecov.io/gh/nfx/go-tui/graph/badge.svg?token=70C94VY35K)](https://codecov.io/gh/nfx/go-tui)
+[![](https://sloc.xyz/github/nfx/go-tui)](https://github.com/search?q=repo%3Anfx%2Fgo-tui++language%3AGo&type=code)
 [![Go Reference](https://pkg.go.dev/badge/github.com/nfx/go-tui.svg)](https://pkg.go.dev/github.com/nfx/go-tui)
 
 
