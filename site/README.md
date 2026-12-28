@@ -55,6 +55,10 @@ cd examples
 ./update.sh table/table-auto
 ```
 
+This also regenerates the [showcase](content/showcase.md).
+To rebuild both indexes without recording an example, run `examples/index.sh`
+from the repository root.
+
 The recording defaults to an 80-by-36 terminal. Set `TUI_RECORD_SIZE` to use a
 different size, such as `TUI_RECORD_SIZE=80x24 ./update.sh table/table-auto`.
 

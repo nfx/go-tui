@@ -47,6 +47,10 @@ menu:
       name: Documentation
       pageRef: getting-started
       weight: 1
+    - identifier: showcase
+      name: Showcase
+      pageRef: showcase
+      weight: 2
     - name: Search
       weight: 5
       params:

@@ -62,7 +62,7 @@ From `examples/`, run `./run.sh [--ci] [dir ...]` to run selected examples or al
 
 ## `index.sh`
 
-Run `./index.sh` from `examples/` to regenerate the GIF index in `examples/README.md`.
+Run `./index.sh` from `examples/` to regenerate the GIF index in `examples/README.md` and the showcase in `site/content/showcase.md`.
 
 ## `record.sh`
 
