@@ -1,5 +1,8 @@
 [![](https://sloc.xyz/github/nfx/go-tui)](https://github.com/search?q=repo%3Anfx%2Fgo-tui++language%3AGo&type=code)
 [![codecov](https://codecov.io/gh/nfx/go-tui/graph/badge.svg?token=70C94VY35K)](https://codecov.io/gh/nfx/go-tui)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nfx/go-tui/badge)](https://scorecard.dev/viewer/?uri=github.com/nfx/go-tui)
+[![Go Reference](https://pkg.go.dev/badge/github.com/nfx/go-tui.svg)](https://pkg.go.dev/github.com/nfx/go-tui)
+
 
 **go-tui adds interactivity to your CLI without changing its architecture.** Call typed [prompts](https://nfx.github.io/go-tui/input/), [selections](https://nfx.github.io/go-tui/dropdowns/), [tables](https://nfx.github.io/go-tui/table/) and [progress bars](https://nfx.github.io/go-tui/progressbar/) from ordinary Go functions; keep your [contexts](https://nfx.github.io/go-tui/options/#context) and application control flow. Prompts and progress share a [terminal coordinator](https://nfx.github.io/go-tui/options/#stderr) with logs routed through `tui.Stderr()`, so you can combine them without stitching together [competing renderers](https://nfx.github.io/go-tui/alternatives/#prompts-progress-and-logs-together). The library directly depends only on `golang.org/x`.
 
