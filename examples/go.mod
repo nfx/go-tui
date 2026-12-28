@@ -3,7 +3,7 @@ module github.com/nfx/go-tui/examples
 go 1.27
 
 require (
-	github.com/lmittmann/tint v1.2.0
+	github.com/lmittmann/tint v1.2.1
 	github.com/nfx/go-tui v0.0.0
 )
 
