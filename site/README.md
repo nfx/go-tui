@@ -64,9 +64,10 @@ different size, such as `TUI_RECORD_SIZE=80x24 ./update.sh table/table-auto`.
 
 ## Cross-linking API references
 
-When prose mentions an API symbol or option, link it to the heading that
-documents it instead of leaving bare code formatting. Each widget page uses
-one heading per function or option, so anchors are stable and predictable:
+Cross-link every method and option from related sections on the same page and
+across pages. When prose mentions an API symbol or option, link it to the heading
+that documents it. Each widget page uses one heading per function or option, so
+anchors are stable and predictable:
 
 ```markdown
 [`tui.NewMaxProgressBar`](progressbar.md#newmaxprogressbar)
@@ -80,6 +81,9 @@ one heading per function or option, so anchors are stable and predictable:
 - Link with the relative `page.md#heading` form, not a URL, so `lint-site` can
   verify it.
 - Anchors are the lowercased heading text; check the heading exists when you
-  rename or add one.
+  rename or add one. Use an explicit heading ID when names collide.
 - Link the first mention in a section; repeating the link on every mention is
   noise.
+- CI runs `htmltest` on the built site to check internal links and anchors.
+  Run `make lint-site` locally to check referential integrity before submitting
+  changes.

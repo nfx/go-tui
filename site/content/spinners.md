@@ -3,96 +3,63 @@ title: "Spinners"
 weight: 80
 ---
 
-APIs:
+## Spinners
 
-- `NewSpinners(ctx, opts...)`
-- `(*Spinners).Add(ctx, opts...)`
-- `(*Spinners).MustAddBackground(opts...)`
-- `(*Spinners).Close()`
-- `(*Spinner).Add(ctx, opts...)`
-- `(*Spinner).Update(msg)`
-- `(*Spinner).Updatef(format, args...)`
-- `(*Spinner).Fail(err)`
-- `(*Spinner).Close()`
+All [spinners](#spinner) are part of the group. [`tui.LongRunning`](#longrunning) is the shortcut to display a [`Spinner`](#spinner) for a single function.
 
-## Basic example
+### NewSpinners
+
+Create a group of spinners that share a terminal region. The group uses the
+[`context.Context`](https://pkg.go.dev/context#Context) for its lifetime. Close it
+when the work is finished to release the terminal resources. Use [`Add`](#spinnersadd)
+to create a row and [`Close`](#spinnersclose) to stop the group.
+
+{{< recorded name="spinner/new-spinners" title="Two spinners in a shared group" >}}
 
 {{< recorded name="spinner/multi-spinners" title="Several spinners updating independently" >}}
 
-## Without a TTY
+### `Add` {#spinnersadd}
 
-When spinner output has no [TTY](https://en.wikipedia.org/wiki/Computer_terminal#Text_terminals), stage changes are logged through `slog.Default()`
-instead. On a TTY, the group renders animated spinners as usual and emits no
-fallback logs.
+Add a top-level spinner to the group with a context and optional settings.
+The spinner stops when its context is canceled. Create the group with
+[`NewSpinners`](#newspinners). Use [`Add` on a spinner](#spinneradd) to create a
+child instead. Set a label with [`WithPrefixf`](#withprefixf) or retain the
+finished row with [`WithKeep`](#withkeep).
 
-```go
-group, err := tui.NewSpinners(ctx)
-if err != nil {
-	return err
-}
-defer group.Close()
+{{< recorded name="spinner/spinners-add" title="Adding a worker spinner to a group" >}}
 
-sp, err := group.Add(ctx, tui.WithPrefixf("download"))
-if err != nil {
-	return err
-}
-sp.Update("fetching")
-sp.Update("processing")
-sp.Close()
-```
+### `MustAddBackground`
 
-Starts, changed `Update`/`Updatef` messages, and stops log at INFO; `Fail(err)`
-logs at ERROR. Records include `spinner` (the group's spinner index), `prefix`,
-and `status` (`started`, `running`, `stopped`, or `failed`). Repeated identical
-updates and animation ticks produce no logs. Failed spinners do not also log a
-stop. A stop can result from `Close` or context cancellation; it does not imply
-that the work succeeded. [`WithKeep`](#withkeep) affects terminal display only.
+Add a top-level spinner with a background context. It panics if adding the
+spinner fails. Use [`Add` on the group](#spinnersadd) when you need a context or want to handle
+the error.
 
-The configured default logger controls the destination, format, and level
-filtering. Other initialization errors are still returned. Nested spinners add
-`parent` (the spinner index of the parent) and `depth` to their records. The
-elapsed time is never logged.
+{{< recorded name="spinner/must-add-background" title="Adding a backup spinner with a background context" >}}
 
-## WithPrefixf
+### `Close` {#spinnersclose}
 
-Sets spinner prefix label (applies to `Add` and `MustAddBackground`). The
-label is formatted as in `fmt.Sprintf` and drawn before the message, in the accent color
-while the spinner runs, for example `▘ deploy: updating services (12s)`. A spinner without a label shows
-the message alone.
+Stop the group created by [`NewSpinners`](#newspinners) and wait for its
+rendering loop to finish. Running spinners stop with the group. A deferred close
+is useful when work can return early. See [`Close` on a spinner](#spinnerclose)
+to stop one row. Set [`WithKeep`](#withkeep) when adding rows to retain them
+after closing.
 
-```go
-sp, err := group.Add(context.Background(),
-	tui.WithPrefixf("worker-%d", 3),
-)
-```
+{{< recorded name="spinner/spinners-close" title="Closing a group of three running spinners" >}}
 
-## WithKeep
+## Spinner
 
-Keeps spinner row visible after close.
+### `Add` {#spinneradd}
 
-```go
-sp, err := group.Add(context.Background(),
-	tui.WithKeep(),
-)
-```
+Create a child under this spinner with [`WithPrefixf`](#withprefixf) or other
+options. Use [`Add` on the group](#spinnersadd) for a top-level row. A stopped
+or failed parent returns [`ErrSpinnerStopped`](options.md#common-errors).
+See [`NewSpinners`](#newspinners) to create the group and [`Close`](#spinnerclose)
+to stop the child.
 
-## WithNoElapsed
+{{< recorded name="spinner/spinner-add" title="Upload tasks added under a deployment every 400ms" >}}
 
-Hides the time a spinner has been running. On a terminal each row ends with
-the elapsed time in whole seconds (`12s`, `1m05s`, `1h00m00s`), counted from the
-creation of the spinner until it stops or fails, so it freezes at the first
-ending. Pass it to `NewSpinners` for every spinner of the group, or to `Add`
-for one. Without a terminal there is no timer.
-
-```go
-group, err := tui.NewSpinners(ctx, tui.WithNoElapsed())
-```
-
-## Nested spinners
-
-`(*Spinner).Add` creates a spinner under another one. Children are drawn below
-their parent in the order they were added, hanging from branches drawn with
-`Theme.Symbols` (`Branch`, `End` and `Guide`).
+Children are drawn below their parent in the order they were added,
+hanging from branches drawn with [`Theme.Symbols`](#themes) (`Branch`, `End` and `Guide`).
 
 ```text
 ▘ deploy: updating services (12s)
@@ -102,10 +69,10 @@ their parent in the order they were added, hanging from branches drawn with
 ▗ checking configuration (0s)
 ```
 
-- Closing, failing or canceling a spinner stops its running children too. A
-  child stopping or failing never affects its parent or siblings, and finishing
-  the last child does not finish the parent.
-- A stopped or failed spinner takes no children: `Add` returns
+- [Closing](#spinnerclose), failing or canceling a spinner stops its running
+  children too. A child stopping or failing never affects its parent or siblings,
+  and finishing the last child does not finish the parent.
+- A stopped or [failed](#fail) spinner takes no children: [`Add`](#spinneradd) returns
   [`ErrSpinnerStopped`](options.md#common-errors).
 - A kept or failed child stays visible, and so do the stopped ancestors above
   it, drawn as a neutral row.
@@ -118,24 +85,118 @@ their parent in the order they were added, hanging from branches drawn with
 
 {{< recorded name="spinner/spinner-options" title="Nested spinners with WithKeep and WithNoElapsed" >}}
 
+### `Update`
+
+Replace the spinner message with a string. Set its label when adding it with
+[`WithPrefixf`](#withprefixf). See also [`Updatef`](#updatef) and [`Fail`](#fail).
+
+{{< recorded name="spinner/update" title="A spinner moving through three stages" >}}
+
+### `Updatef`
+
+Update the message using [`fmt.Sprintf`](https://pkg.go.dev/fmt#Sprintf) formatting.
+Use [`WithPrefixf`](#withprefixf) to set the label when adding the spinner.
+For a plain string, use [`Update`](#update).
+
+{{< recorded name="spinner/updatef" title="A formatted file count updated as work progresses" >}}
+
+### `Fail`
+
+Stop the spinner and display the error message. Running children also stop.
+The failure remains visible on a terminal.
+
+{{< recorded name="spinner/fail" title="A connection spinner reporting a timeout" >}}
+
+### `Close` {#spinnerclose}
+
+Stop one spinner. Its row is removed unless [`WithKeep`](#withkeep) is set.
+Closing a parent also stops its running children. See [`Close` on the group](#spinnersclose)
+to stop all spinners.
+
+The second spinner closes while the first and third continue running.
+
+{{< recorded name="spinner/spinner-close" title="Closing one spinner in a group of three" >}}
+
+## Options
+
+### WithPrefixf
+
+Set a label formatted with [`fmt.Sprintf`](https://pkg.go.dev/fmt#Sprintf) before the
+spinner message. The label is drawn in the accent color while the spinner runs.
+Without a prefix, the spinner shows the message alone. Set it with [`Add` on the group](#spinnersadd)
+or [`Add` on a spinner](#spinneradd).
+
+{{< recorded name="spinner/with-prefixf" title="Three workers with numbered prefixes" >}}
+
+### WithKeep
+
+Keep the spinner row visible after [`Close` on a spinner](#spinnerclose) or
+[`Close` on the group](#spinnersclose). Set it when adding the spinner. This
+option affects terminal display only.
+
+Apply `WithKeep` to each [`Add`](#spinnersadd) call to retain all three rows.
+
+{{< recorded name="spinner/with-keep" title="All three completed spinners remain visible" >}}
+
+Apply it to a single spinner to retain only that row.
+
+{{< recorded name="spinner/with-keep-spinner" title="Only the second spinner remains visible" >}}
+
+### WithNoElapsed
+
+Hide the elapsed time on a spinner row. By default, terminal rows show the
+time from creation until the spinner stops or fails. Pass the option to
+[`NewSpinners`](#newspinners) for the whole group or to [`Add`](#spinnersadd) for
+one spinner. Without a terminal there is no timer.
+
+{{< recorded name="spinner/with-no-elapsed" title="A cache spinner with its timer hidden beside a default spinner" >}}
+
 ## LongRunning
 
-`LongRunning(ctx, message, fn)` shows a spinner for as long as the callback runs and returns its error.
+`LongRunning(ctx, message, fn)` shows a spinner while the callback runs and
+returns its error. The callback still runs if spinner setup fails. For multiple
+spinners, create a group with [`NewSpinners`](#newspinners).
 
 {{< recorded name="spinner/long-running" title="A spinner while a callback runs" >}}
 
-## Frames
+## Without a TTY
+
+When spinner output has no [TTY](https://en.wikipedia.org/wiki/Computer_terminal#Text_terminals),
+stage changes are logged through [`slog.Default()`](https://pkg.go.dev/log/slog#Default).
+On a TTY, the group renders animated spinners and emits no fallback logs.
+
+The example sets `CI=true` before starting the process to demonstrate the
+fallback. [`NewSpinners`](#newspinners) and [`Add`](#spinnersadd) work as usual.
+[`Update`](#update), [`Updatef`](#updatef) and [`Close`](#spinnerclose) log
+the stage changes and stop.
+
+{{< recorded name="spinner/without-tty" title="Spinner stage changes logged in CI" >}}
+
+Starts, changed [`Update`](#update)/[`Updatef`](#updatef) messages, and stops log at
+[INFO](https://pkg.go.dev/log/slog#LevelInfo);
+`Fail(err)` logs at [ERROR](https://pkg.go.dev/log/slog#LevelError). Records include
+`spinner` (the group's spinner index), `prefix`,
+and `status` (`started`, `running`, `stopped`, or `failed`). Repeated identical
+updates and animation ticks produce no logs. Failed spinners do not also log a
+stop. A stop can result from [`Close`](#spinnerclose) or context cancellation; it does not imply
+that the work succeeded. [`WithKeep`](#withkeep) affects terminal display only.
+
+The configured default logger controls the destination, format, and level
+filtering. Other initialization errors are still returned. Nested spinners add
+`parent` (the spinner index of the parent) and `depth` to their records. The
+elapsed time is never logged.
+
+## Themes
 
 The frames are `Theme.Symbols.Spinner`. Each frame is a symbol: a single
 display column, like every other symbol. The Unicode preset animates a block
 around the four quadrants of the cell (`▘▀▝▐▗▄▖▌`) and terminals without the
 Unicode glyphs show `|/-\`.
 
-```go
-th := tui.DefaultTheme()
-th.Symbols.Spinner = []string{"-", "\\", "|", "/"}
-err := tui.SetDefaultTheme(th)
-```
+The example customizes weather frames, tree branches and the running row.
+The row template uses `.Depth` to distinguish nested spinners.
+
+{{< recorded name="spinner/theme" title="Custom weather frames and nested spinner branches" >}}
 
 - Frames are cycled in order on each tick, every `Theme.Spinner.Interval`
   (100ms by default). After the last frame, the animation loops back to the
@@ -146,10 +207,6 @@ err := tui.SetDefaultTheme(th)
 - Color the frames with the spinner templates, see [Themes](themes.md), not
   with escape codes inside the frames.
 - A spinner group keeps the frames it started with.
-
-## Failure handling
-
-`Fail(err)` marks spinner as failed and keeps visible error message.
 
 ## Sharing a terminal with prompts
 
