@@ -20,6 +20,44 @@ import (
 	"github.com/nfx/go-tui/terst"
 )
 
+func TestWithColumnRenamed(t *testing.T) {
+	type detail struct{ Count int }
+	type row struct {
+		Name   string `header:"Original"`
+		Detail detail
+	}
+	data := []row{{Name: "beta", Detail: detail{Count: 2}}, {Name: "alpha", Detail: detail{Count: 1}}}
+	cells := collectCells(t, "", data, WithColumnRenamed("Name", "Display name"),
+		WithColumnRenamed("Detail.Count", "Items"),
+		WithColumnFormat("Detail.Count", func(v int) string { return fmt.Sprintf("%d items", v) }))
+	assert.Equal(t, "Display name", strings.TrimSpace(cells[0][0]))
+	assert.Equal(t, "Items", strings.TrimSpace(cells[0][1]))
+	assert.Equal(t, "beta", strings.TrimSpace(cells[1][0]))
+	assert.Equal(t, "2 items", strings.TrimSpace(cells[1][1]))
+
+	cells = collectCells(t, "{{.Name}}", data, WithColumnRenamed("Name", "Display name"))
+	assert.Equal(t, "Display name", strings.TrimSpace(cells[0][0]))
+	assert.Equal(t, "beta", strings.TrimSpace(cells[1][0]))
+	var b bytes.Buffer
+	assert.NoError(t, TableAuto(&b, data, WithColumnRenamed("Detail.Count", "Items"), WithSortBy("Items")))
+	assert.True(t, strings.Index(b.String(), "alpha") < strings.Index(b.String(), "beta"))
+	b.Reset()
+	assert.NoError(t, Facts(&b, data[0], WithColumnRenamed("Name", "Display name")))
+	assert.Contains(t, b.String(), "Display name")
+}
+
+func TestWithColumnRenamedValidation(t *testing.T) {
+	type row struct{ Name string }
+	tests := []struct{ name, header string }{
+		{"", "Title"}, {"Missing", "Title"}, {"Name", "  "},
+	}
+	for _, tc := range tests {
+		var b bytes.Buffer
+		err := TableAuto(&b, []row{}, WithColumnRenamed(tc.name, tc.header))
+		assert.True(t, errors.Is(err, errs.ErrInvalidOption))
+	}
+}
+
 func TestWithNA(t *testing.T) {
 	type detail struct{ Name string }
 	type row struct {

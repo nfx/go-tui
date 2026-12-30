@@ -38,7 +38,8 @@ rows are not recolored as new values arrive.
 
 `Facts` prints a single struct as a vertical list of fields and values.
 Column options such as [`WithIncludeColumns`](#withincludecolumns),
-[`WithSkipColumns`](#withskipcolumns) and [`WithNA`](#withna) also apply to facts.
+[`WithSkipColumns`](#withskipcolumns), [`WithColumnRenamed`](#withcolumnrenamed)
+and [`WithNA`](#withna) also apply to facts.
 
 {{< recorded name="table/facts" title="A service displayed as a list of facts" >}}
 
@@ -55,6 +56,13 @@ Hide fields from an automatic table or facts list.
 Use [`WithIncludeColumns`](#withincludecolumns) to select the fields to display.
 
 {{< recorded name="table/with-skip-columns" title="An automatic table with a column omitted" >}}
+
+## WithColumnRenamed
+
+Use `tui.WithColumnRenamed("Detail.Count", "Items")` to change the displayed
+header for a field or nested field path. Field paths remain available to other
+column options. The new header must be nonempty. When sorting by the new header,
+place the rename option before [`WithSortBy`](#withsortby).
 
 ## WithSortBy
 
