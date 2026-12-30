@@ -13,6 +13,7 @@ import (
 	"github.com/nfx/go-tui/internal/backend"
 	"github.com/nfx/go-tui/internal/choice"
 	"github.com/nfx/go-tui/internal/errs"
+	"github.com/nfx/go-tui/internal/form"
 	"github.com/nfx/go-tui/internal/option"
 	"github.com/nfx/go-tui/internal/prettyjson"
 	"github.com/nfx/go-tui/internal/progress"
@@ -149,6 +150,26 @@ func WithValidation(fn func(context.Context, string) error) option.Opt {
 // remain available for navigation. A pattern that matches the empty string
 // accepts empty input; combine with [WithNonEmpty] to require a value.
 func WithRegex(pattern, message string) option.Opt { return prompt.WithRegex(pattern, message) }
+
+// Form prompts for exported struct fields in declaration order. Strings and
+// numbers use input prompts, and booleans use dropdowns. The heading tag
+// overrides a field's label. Errors return the zero value of T.
+//
+// WithDefault seeds fields by name from a struct or pointer to a struct.
+// A bind tag selects a source field by path, such as bind:"Features.Local".
+// WithDropdown replaces the prompt for a field with a selection.
+//
+// Experimental: this API may change in the future.
+func Form[T any](ctx context.Context, opts ...option.Opt) (T, error) {
+	return form.Form[T](ctx, opts...)
+}
+
+// WithDropdown selects from a typed slice for the named [Form] field.
+//
+// Experimental: this API may change in the future.
+func WithDropdown(name string, items any) option.Opt {
+	return form.WithDropdown(name, items)
+}
 
 func Input(ctx context.Context, label string, opts ...option.Opt) (string, error) {
 	return prompt.Input(ctx, label, opts...)
