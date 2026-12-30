@@ -72,6 +72,17 @@ type sortColumn struct {
 	descending bool
 }
 
+// WithAggregateTotal adds a total for each named numeric column.
+func WithAggregateTotal(names ...string) option.Opt {
+	return option.OpT(func(t *table) error {
+		if t.suppressHeaders || len(names) == 0 {
+			return fmt.Errorf("%w: totals require at least one table column", errs.ErrInvalidOption)
+		}
+		t.totalNames = append([]string(nil), names...)
+		return nil
+	})
+}
+
 // WithSortBy sorts table rows stably by the named columns.
 func WithSortBy(names ...string) option.Opt {
 	return option.OpT(func(t *table) error {

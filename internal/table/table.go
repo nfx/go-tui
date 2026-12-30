@@ -47,6 +47,11 @@ type table struct {
 	na               string
 	sortCompare      func(any, any) int
 	sortRows         []any
+	rowType          reflect.Type
+	totalNames       []string
+	totals           []*columnTotal
+	totalSeparator   bool
+	totalLabel       int
 
 	// theme is captured at construction, and bound to w before options run.
 	theme        *render.Compiled
@@ -88,6 +93,7 @@ func newTableFor(rt reflect.Type, w io.Writer, rowTmpl string, o ...option.Opt) 
 	}
 	t := &table{
 		w:               w,
+		rowType:         rt,
 		metadata:        metadata,
 		maxWidth:        80,
 		batchSize:       10,
@@ -124,6 +130,10 @@ func newTableFor(rt reflect.Type, w io.Writer, rowTmpl string, o ...option.Opt) 
 	if err != nil {
 		return nil, fmt.Errorf("headers: %w", err)
 	}
+	err = t.initTotals()
+	if err != nil {
+		return nil, err
+	}
 	err = t.markCellSeparators()
 	if err != nil {
 		return nil, fmt.Errorf("template: %w", err)
@@ -149,6 +159,10 @@ func (t *table) finish() error {
 				return fmt.Errorf("row %d: append: %w", t.consumed, err)
 			}
 		}
+	}
+	err := t.addTotals()
+	if err != nil {
+		return fmt.Errorf("totals: %w", err)
 	}
 	return t.flush()
 }
@@ -190,12 +204,13 @@ func (t *table) Append(v any) error {
 	if err != nil {
 		return fmt.Errorf("render: %w", err)
 	}
+	t.observeTotals(v)
 	err = t.addRecord(cells, t.scaleColors(v))
 	if err != nil {
 		return fmt.Errorf("render: %w", err)
 	}
 	t.consumed++
-	if t.consumed%t.batchSize == 0 {
+	if len(t.totals) == 0 && t.consumed%t.batchSize == 0 {
 		err = t.flush()
 		if err != nil {
 			return fmt.Errorf("flush: %w", err)
@@ -302,7 +317,17 @@ func (t *table) addRow(texts []ansi.Text) {
 func (t *table) flushRows() error {
 	buf := &bytes.Buffer{}
 	for i, row := range t.rows {
+		if t.totalSeparator && i == len(t.rows)-1 {
+			t.writeTotalSeparator(buf)
+		}
 		for j, cell := range row {
+			if t.totalSeparator && i == len(t.rows)-1 && j == t.totalLabel {
+				err := t.paddedTotalLabel(buf, cell, j)
+				if err != nil {
+					return fmt.Errorf("total label: %w", err)
+				}
+				continue
+			}
 			err := t.padded(buf, cell, j)
 			if err != nil {
 				return fmt.Errorf("padded[%d,%d]: %w", i, j, err)

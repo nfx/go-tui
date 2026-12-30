@@ -70,6 +70,18 @@ Field names take precedence over headers; duplicate headers are ambiguous.
 
 {{< recorded name="table/with-sort-by" title="A table sorted by region and latency" >}}
 
+## WithAggregateTotal
+
+Use `tui.WithAggregateTotal("Count", "Amount")` to sum numeric columns.
+Names can be field paths or unambiguous displayed headers. The final row
+contains the selected totals in bold when the output supports styling.
+The label `Total` is right-aligned in the column immediately before the
+first summed column, when one exists. Remaining cells are blank.
+A rule spans the fitted table width. Nil values are skipped and an empty
+table has no total row. Automatic tables apply their column formatters to
+totals. Explicit row templates use the field's default format for totals.
+Tables with totals buffer rows to fit the total and data together.
+
 ## WithColumnFormat
 
 Format one column with a function that receives its field value.
