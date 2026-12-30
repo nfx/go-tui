@@ -345,6 +345,12 @@ func WithColumnTemplate(name, columnTmpl string) option.Opt {
 	return table.WithColumnTemplate(name, columnTmpl)
 }
 
+// WithColumnRenamed changes the displayed header for a field name or nested
+// field path. Other column options can continue to use the field path.
+func WithColumnRenamed(name, header string) option.Opt {
+	return table.WithColumnRenamed(name, header)
+}
+
 func WithIncludeColumns(names ...string) option.Opt {
 	return table.WithIncludeColumns(names...)
 }

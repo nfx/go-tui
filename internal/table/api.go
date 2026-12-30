@@ -300,6 +300,21 @@ func WithColumnTemplate(name, columnTmpl string) option.Opt {
 	})
 }
 
+// WithColumnRenamed changes the displayed header for a field path.
+func WithColumnRenamed(name, header string) option.Opt {
+	return option.OpT(func(t *table) error {
+		meta, err := t.columnMetadata(name)
+		if err != nil {
+			return fmt.Errorf("%w: %w", errs.ErrInvalidOption, err)
+		}
+		if strings.TrimSpace(header) == "" {
+			return fmt.Errorf("%w: column header cannot be empty", errs.ErrInvalidOption)
+		}
+		meta.header = header
+		return nil
+	})
+}
+
 func WithIncludeColumns(names ...string) option.Opt {
 	return option.OpT(func(t *table) error {
 		if !t.autoTemplate {
