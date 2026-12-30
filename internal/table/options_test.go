@@ -93,6 +93,119 @@ func TestWithNA(t *testing.T) {
 	assert.True(t, errors.Is(err, errs.ErrInvalidOption))
 }
 
+func TestWithAggregateTotal(t *testing.T) {
+	type row struct {
+		Name  string
+		Count int
+		Rate  float64
+	}
+	data := []row{{"alpha", 12, 0.25}, {"beta", 3, 0.5}}
+	tests := []struct {
+		name string
+		run  func(*bytes.Buffer) error
+	}{
+		{"auto", func(b *bytes.Buffer) error {
+			return TableAuto(b, data, WithAggregateTotal("Count", "Rate"), WithFloat64AsPercent(), WithNA("-"))
+		}},
+		{"template", func(b *bytes.Buffer) error {
+			return Table(b, "{{.Name}}\t{{.Count}}\t{{.Rate}}", data, WithAggregateTotal("Count"))
+		}},
+		{"iterator", func(b *bytes.Buffer) error {
+			return TableIter(b, "", func(yield func(row, error) bool) {
+				for _, v := range data {
+					if !yield(v, nil) {
+						return
+					}
+				}
+			}, WithAggregateTotal("Count", "Rate"), WithFloat64AsPercent(), WithNA("-"))
+		}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var b bytes.Buffer
+			assert.NoError(t, tc.run(&b))
+			lines := strings.Split(strings.TrimSuffix(b.String(), "\n"), "\n")
+			rule, total := lines[len(lines)-2], lines[len(lines)-1]
+			assert.Equal(t, len([]rune(total)), len([]rune(rule)))
+			assert.Equal(t, strings.Repeat("─", len([]rune(total))), rule)
+			assert.Contains(t, total, "Total")
+			assert.Contains(t, total, "15")
+			assert.NotContains(t, total, "-")
+			if tc.name != "template" {
+				assert.Contains(t, total, "75%")
+			}
+		})
+	}
+}
+
+func TestWithAggregateTotalLabelPlacement(t *testing.T) {
+	type row struct {
+		First  string `header:"first"`
+		Second string `header:"second"`
+		Num    int    `header:"num"`
+		Third  string `header:"third"`
+		Parts  int    `header:"parts"`
+	}
+	data := []row{{"a", "b", 1, "e", 3}, {"c", "d", 2, "f", 4}}
+	tests := []struct {
+		name    string
+		options []option.Opt
+		ending  string
+	}{
+		{"multiple totals", []option.Opt{WithAggregateTotal("Parts", "Num")}, "        Total     3             7 "},
+		{"one total", []option.Opt{WithSkipColumns("Parts"), WithAggregateTotal("Num")}, "        Total     3        "},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var b bytes.Buffer
+			assert.NoError(t, TableAuto(&b, data, tc.options...))
+			lines := strings.Split(strings.TrimSuffix(b.String(), "\n"), "\n")
+			assert.Equal(t, tc.ending, lines[len(lines)-1])
+			assert.Equal(t, strings.Repeat("─", len([]rune(tc.ending))), lines[len(lines)-2])
+		})
+	}
+}
+
+func TestWithAggregateTotalWithoutFreeColumn(t *testing.T) {
+	type row struct{ Count int }
+	var b bytes.Buffer
+	assert.NoError(t, TableAuto(&b, []row{{1}, {2}}, WithAggregateTotal("Count")))
+	assert.NotContains(t, b.String(), "Total")
+	assert.Contains(t, b.String(), "3")
+}
+
+func TestWithAggregateTotalValidation(t *testing.T) {
+	type row struct {
+		Name  string
+		Count int
+	}
+	var b bytes.Buffer
+	for _, names := range [][]string{nil, {"Missing"}, {"Name"}, {"Count", "Count"}} {
+		err := TableAuto(&b, []row{}, WithAggregateTotal(names...))
+		assert.True(t, errors.Is(err, errs.ErrInvalidOption))
+	}
+	err := Facts(&b, row{}, WithAggregateTotal("Count"))
+	assert.True(t, errors.Is(err, errs.ErrInvalidOption))
+	assert.NoError(t, TableAuto(&b, []row{}, WithAggregateTotal("Count")))
+	assert.NotContains(t, b.String(), "─")
+}
+
+func TestWithAggregateTotalNestedAndWide(t *testing.T) {
+	type detail struct{ Count *int }
+	type row struct {
+		Name   string
+		Detail *detail
+	}
+	count := 999
+	data := []row{{"\u754c", &detail{&count}}, {"other", nil}, {"last", &detail{&count}}}
+	var b bytes.Buffer
+	assert.NoError(t, TableAuto(&b, data, WithAggregateTotal("Detail.Count"), WithNA("-")))
+	assert.Contains(t, b.String(), "1998")
+	assert.Equal(t, 999, count)
+	lines := strings.Split(strings.TrimSuffix(b.String(), "\n"), "\n")
+	assert.Equal(t, len([]rune(lines[len(lines)-2])), len([]rune(lines[len(lines)-1])))
+}
+
 func TestWithNADefaultAndFormatting(t *testing.T) {
 	type row struct{ Value string }
 	cells := collectCells(t, "", []row{{}, {Value: " "}})

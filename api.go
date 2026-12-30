@@ -341,6 +341,13 @@ func TableAuto[T any](w io.Writer, iterator []T, o ...option.Opt) error {
 	return table.TableAuto[T](w, iterator, o...)
 }
 
+// WithAggregateTotal adds a bold total row for the named numeric columns.
+// Names may be field paths or unambiguous headers. Tables with totals buffer
+// their rows so the total and data share the same column widths.
+func WithAggregateTotal(names ...string) option.Opt {
+	return table.WithAggregateTotal(names...)
+}
+
 func Facts[T any](w io.Writer, data T, o ...option.Opt) error {
 	return table.Facts[T](w, data, o...)
 }
