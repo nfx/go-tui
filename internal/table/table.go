@@ -45,6 +45,7 @@ type table struct {
 	suppressHeaders  bool
 	multilineCells   bool
 	na               string
+	prefix           string
 	sortCompare      func(any, any) int
 	sortRows         []any
 	rowType          reflect.Type
@@ -316,6 +317,9 @@ func (t *table) addRow(texts []ansi.Text) {
 
 func (t *table) flushRows() error {
 	buf := &bytes.Buffer{}
+	if t.prefix != "" {
+		t.writeHeading(buf)
+	}
 	for i, row := range t.rows {
 		if t.totalSeparator && i == len(t.rows)-1 {
 			t.writeTotalSeparator(buf)
@@ -342,9 +346,27 @@ func (t *table) flushRows() error {
 	if err != nil {
 		return fmt.Errorf("write: %w", err)
 	}
+	t.prefix = ""
 	t.rows = t.rows[:0]
 
 	return nil
+}
+
+// writeHeading adds a heavy accent rule beneath the table title.
+func (t *table) writeHeading(buf *bytes.Buffer) {
+	title := ansi.Text(t.prefix).OneLine()
+	if title == "" {
+		return
+	}
+	bold, ok := t.look.Funcs["bold"].(func(...any) string)
+	if ok {
+		title = bold(title)
+	}
+	buf.Write(t.look.Style(t.look.Roles.Accent, ansi.Text(title)))
+	buf.WriteByte('\n')
+	rule := ansi.Text(strings.Repeat("━", ansi.Text(title).Width()))
+	buf.Write(t.look.Style(t.look.Roles.Accent, rule))
+	buf.WriteByte('\n')
 }
 
 func (t *table) flush() error {
