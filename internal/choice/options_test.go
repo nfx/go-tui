@@ -37,7 +37,7 @@ func TestWithOneMatch_singlePrefixMatchReturnsIndex(t *testing.T) {
 	i, err := DropdownIndex(t.Context(), "Pick", []any{
 		dropdownHeuristicLabelItem{ID: 1, Name: "alpha"},
 		dropdownHeuristicLabelItem{ID: 2, Name: "beta"},
-	}, option.WithDefault("beta"))
+	}, option.WithDefault("beta"), WithOneReturn())
 	assert.NoError(t, err)
 	// a unique prefix answers without a frame, at its position in item order
 	assert.Equal(t, 1, i)
@@ -84,4 +84,15 @@ func TestDropdownRemovedColorNamesNameTheOption(t *testing.T) {
 	_, err := Dropdown(t.Context(), "x", []string{"a"}, WithTemplate(`red .`))
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), `WithTemplate content:1: function "red" not defined`)
+}
+
+func TestDropdownStringDefaultAllowsAnotherSelection(t *testing.T) {
+	keys, out, answer := startPick(t, []any{"alpha", "beta", "gamma"}, option.WithDefault("beta"))
+	out.AwaitVisible("? Pick", "| > beta", "|   alpha", "|   gamma", pickFooter)
+	keys.Type(terst.KeyDown)
+	out.AwaitVisible("? Pick", "|   beta", "| > alpha", "|   gamma", pickFooter)
+	keys.Type(terst.KeyEnter)
+	got := terst.Recv(t, answer)
+	assert.NoError(t, got.err)
+	assert.Equal(t, 0, got.index)
 }

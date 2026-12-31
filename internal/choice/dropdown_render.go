@@ -176,13 +176,12 @@ func (d *dropdown) renderInit(io *term.IO) (longest int, err error) {
 		d.relevant[i] = i
 	}
 	if d.oneMatch != "" && len(d.Items) > 0 {
-		// this is a hack to make [WithDefault] + [WithOneReturn] equivalent
-		// work for dropdowns.
+		// a default ranks the rows; only [WithOneReturn] may accept a unique match.
 		matched := d.trie.Prefix(d.oneMatch)
 		matched = slices.DeleteFunc(matched, d.isOther)
 		match := d.oneMatch
 		d.oneMatch = ""
-		if len(matched) == 1 {
+		if d.OneReturn && len(matched) == 1 {
 			// this may properly work only with all items known upfront,
 			// as lazily added items might yield more than one match at
 			// some undetermined point in the future.

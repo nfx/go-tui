@@ -189,6 +189,18 @@ func TestThemedDropdownMoreCountsRowsBelowAfterScrolling(t *testing.T) {
 
 type themedFruit struct{ Name, Color string }
 
+func TestThemedDropdownSanitizesProjectedContent(t *testing.T) {
+	items := []themedFruit{{"ARRÃ\u0081BIDASHOPPING", "P\u0081T"}}
+	o, out, _ := themedDropdownOpt(t, terst.ASCIITheme(), 60, "\r")
+	got, err := Dropdown(t.Context(), "Fruit", items, o, WithTemplate(".Name", ".Color"))
+	assert.NoError(t, err)
+	assert.Equal(t, items[0], got)
+	assert.Contains(t, out.String(), "ARRÃBIDASHOPPING PT")
+	if strings.ContainsRune(out.String(), '\u0081') {
+		t.Fatal("display contains a C1 control character")
+	}
+}
+
 func TestThemedDropdownProjectionMatchesAndAnswers(t *testing.T) {
 	items := []themedFruit{{"apple", "red"}, {"banana", "yellow"}, {"cherry", "blue"}}
 	// "b" is the start of a detail too, but only the projected name matches

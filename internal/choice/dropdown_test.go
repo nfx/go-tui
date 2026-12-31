@@ -763,12 +763,12 @@ func fixedTermOpt() option.Opt {
 func TestDropdownIndexUniqueDefaultReturnsOriginalIndex(t *testing.T) {
 	terst.UseTerminalInput(t, nil)
 	i, err := DropdownIndex(t.Context(), "pick", []any{"xxx", "b", "a"},
-		fixedTermOpt(), option.WithDefault("a"))
+		fixedTermOpt(), option.WithDefault("a"), WithOneReturn())
 	assert.NoError(t, err)
 	assert.Equal(t, 2, i)
 
 	v, err := Dropdown(t.Context(), "pick", []string{"xxx", "b", "a"},
-		fixedTermOpt(), option.WithDefault("a"))
+		fixedTermOpt(), option.WithDefault("a"), WithOneReturn())
 	assert.NoError(t, err)
 	assert.Equal(t, "a", v)
 }
