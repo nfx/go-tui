@@ -56,6 +56,16 @@ func TestThemedTableMatchesLegacyOnPlainWriter(t *testing.T) {
 	}
 }
 
+func TestThemedAggregateTotalBold(t *testing.T) {
+	themedTable(t, theme.New(), "FORCE_COLOR=3")
+	var buf bytes.Buffer
+	assert.NoError(t, TableAuto(&buf, themedRows, WithAggregateTotal("Amount")))
+	lines := strings.Split(strings.TrimSuffix(buf.String(), "\n"), "\n")
+	assert.Contains(t, lines[len(lines)-2], ansi.Bold)
+	assert.Contains(t, lines[len(lines)-1], ansi.Bold)
+	assert.Contains(t, terst.StripSGR(lines[len(lines)-1]), "356")
+}
+
 func TestThemedTableRoles(t *testing.T) {
 	th := theme.New()
 	th.Light = true
