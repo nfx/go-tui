@@ -125,7 +125,7 @@ func (p *projection) projectContent(value render.BoundSlot, item any) (ansi.Text
 	if err != nil {
 		return nil, fmt.Errorf("content: %w", err)
 	}
-	return out.BeforeNewline(), nil
+	return ansi.Text(out.BeforeNewline().OneLine()), nil
 }
 
 // projectDetails uses projected details when a projection is set, otherwise the bound Details slot.
@@ -141,7 +141,7 @@ func (p *projection) projectDetails(details render.BoundSlot, item any) (ansi.Te
 	if err != nil {
 		return nil, fmt.Errorf("details: %w", err)
 	}
-	return out.BeforeNewline(), nil
+	return ansi.Text(out.BeforeNewline().OneLine()), nil
 }
 
 // choiceView is the payload of the Active and Inactive slots: the projected
