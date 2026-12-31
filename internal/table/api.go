@@ -72,6 +72,17 @@ type sortColumn struct {
 	descending bool
 }
 
+// WithPrefixf sets the heading printed above the table.
+func WithPrefixf(prefix string, args ...any) option.Opt {
+	return option.OpT(func(t *table) error {
+		if t.suppressHeaders {
+			return fmt.Errorf("%w: headings are not supported by facts", errs.ErrInvalidOption)
+		}
+		t.prefix = fmt.Sprintf(prefix, args...)
+		return nil
+	})
+}
+
 // WithAggregateTotal adds a total for each named numeric column.
 func WithAggregateTotal(names ...string) option.Opt {
 	return option.OpT(func(t *table) error {

@@ -5,6 +5,7 @@ package tui
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"iter"
@@ -126,8 +127,8 @@ func WithFn(name string, fn any) {
 // string that is not an item is a word-prefix hint on the labels.
 //
 // With a terminal, a dropdown treats a string as a match hint, not a pre-filled
-// filter: items are ranked by similarity to d, and the dropdown returns early
-// only when exactly one item matches d as a prefix. Multichoice checks a unique
+// filter: items are ranked by similarity to d. With [WithOneReturn], the
+// dropdown returns early when exactly one item matches d as a prefix. Multichoice checks a unique
 // word-prefix match once and still requires Enter. Lazy choices resolve the
 // default after successful exhaustion. [Confirm] takes a bool or "Yes"/"No".
 // WithDefault uses an exact typed match or, for strings, a unique label prefix.
@@ -498,10 +499,21 @@ func NewSpinners(ctx context.Context, opt ...option.Opt) (*Spinners, error) {
 	return spinner.NewSpinners(ctx, opt...)
 }
 
-// WithPrefixf sets the label of a spinner added with [Spinners.Add]. The label is
-// formatted as in [fmt.Sprintf] and shown before the message.
+// WithPrefixf sets a spinner label, table heading, or form heading, formatted as in
+// [fmt.Sprintf]. A table heading appears above the column headers.
 func WithPrefixf(prefix string, args ...any) option.Opt {
-	return spinner.WithPrefixf(prefix, args...)
+	spinnerOpt := spinner.WithPrefixf(prefix, args...)
+	tableOpt := table.WithPrefixf(prefix, args...)
+	return func(target any) error {
+		err := spinnerOpt(target)
+		if errors.Is(err, errs.ErrBug) {
+			err = tableOpt(target)
+		}
+		if errors.Is(err, errs.ErrBug) {
+			return form.WithPrefixf(prefix, args...)(target)
+		}
+		return err
+	}
 }
 
 // WithKeep will keep the spinner displayed after it's done.

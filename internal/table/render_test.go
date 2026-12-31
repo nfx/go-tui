@@ -66,6 +66,27 @@ func TestThemedAggregateTotalBold(t *testing.T) {
 	assert.Contains(t, terst.StripSGR(lines[len(lines)-1]), "356")
 }
 
+func TestThemedTablePrefix(t *testing.T) {
+	themedTable(t, theme.New(), "FORCE_COLOR=3")
+	var buf bytes.Buffer
+	assert.NoError(t, TableAuto(&buf, themedRows, WithPrefixf("%s %d", "Agent", 2)))
+	roles := term.Default.BindTheme(t.Context(), term.Default.CurrentTheme(), &buf, nil).Roles
+	assert.Contains(t, buf.String(), string(roles.Accent)+ansi.Bold+"Agent 2")
+	assert.Contains(t, buf.String(), ansi.Bold+"Agent 2"+ansi.Reset)
+	assert.Contains(t, buf.String(), string(roles.Accent)+"━━━━━━━")
+	assert.True(t, strings.HasPrefix(terst.StripSGR(buf.String()), "Agent 2\n━━━━━━━\nNAME"))
+}
+
+func TestTablePrefixPrintedOnceAcrossBatches(t *testing.T) {
+	terst.WithEnv(t)
+	rows := make([]themedRow, 21)
+	copy(rows, themedRows)
+	var buf bytes.Buffer
+	assert.NoError(t, TableAuto(&buf, rows, WithPrefixf("Agent")))
+	assert.True(t, strings.HasPrefix(buf.String(), "Agent\n━━━━━\n"))
+	assert.Equal(t, 1, strings.Count(buf.String(), "Agent\n"))
+}
+
 func TestThemedTableRoles(t *testing.T) {
 	th := theme.New()
 	th.Light = true
